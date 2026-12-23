@@ -42,7 +42,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     ttlSeconds: config.idempotencyTtlSeconds,
     lockTtlSeconds: config.idempotencyLockTtlSeconds,
   });
-  const paymentService = new PaymentService();
+  const paymentService = new PaymentService(config.paymentProcessingDelayMs);
 
   await app.register(healthRoutes);
   await app.register(paymentRoutes, { idempotencyService, paymentService });

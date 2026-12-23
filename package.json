@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:load": "npx --yes autocannon --connections 20 --amount 40 --renderStatusCodes --method POST --headers Content-Type=application/json --headers X-API-Key=autocannon-client --headers Idempotency-Key=autocannon-load-key --body '{\"amount\":2590,\"currency\":\"BRL\",\"merchantId\":\"mrc_load\",\"description\":\"autocannon payment\"}' \"${BASE_URL:-http://127.0.0.1:3000}/payments\""
   },
   "dependencies": {
     "fastify": "^5.12.10",

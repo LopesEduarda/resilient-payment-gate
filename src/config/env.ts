@@ -15,6 +15,7 @@ const envSchema = z.object({
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_FAIL_OPEN: booleanFromEnv.default(true),
+  PAYMENT_PROCESSING_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
 });
 
 export type AppConfig = {
@@ -28,6 +29,7 @@ export type AppConfig = {
   rateLimitMax: number;
   rateLimitWindowMs: number;
   rateLimitFailOpen: boolean;
+  paymentProcessingDelayMs: number;
 };
 
 export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
@@ -45,5 +47,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     rateLimitMax: overrides.rateLimitMax ?? parsed.RATE_LIMIT_MAX,
     rateLimitWindowMs: overrides.rateLimitWindowMs ?? parsed.RATE_LIMIT_WINDOW_MS,
     rateLimitFailOpen: overrides.rateLimitFailOpen ?? parsed.RATE_LIMIT_FAIL_OPEN,
+    paymentProcessingDelayMs:
+      overrides.paymentProcessingDelayMs ?? parsed.PAYMENT_PROCESSING_DELAY_MS,
   };
 }
