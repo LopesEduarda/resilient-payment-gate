@@ -1,0 +1,39 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: payment-gate-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: payment-gate-api
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3000"
+      LOG_LEVEL: info
+      REDIS_URL: redis://redis:6379
+      IDEMPOTENCY_TTL_SECONDS: "86400"
+      IDEMPOTENCY_LOCK_TTL_SECONDS: "30"
+      RATE_LIMIT_MAX: "10"
+      RATE_LIMIT_WINDOW_MS: "60000"
+      RATE_LIMIT_FAIL_OPEN: "true"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  redis-data:
